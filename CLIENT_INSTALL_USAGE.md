@@ -1,12 +1,12 @@
 # pcweb-skill 客户端安装与测试说明
 
-本文用于 `pcweb-skill` 发布后，指导其它 Codex 客户端下载安装到本地，并验证 skill 是否能指导测试环境 PCWeb 酒店预订流程。
+本文用于 `pcweb-skill` 发布后，指导其它 Codex 客户端下载安装到本地，并验证 skill 是否能指导 PCWeb 酒店预订流程。
 
 ## 1. 适用对象
 
-适用于需要在 Codex 中测试智客通 PCWeb 酒店预订链路的客户端。
+适用于需要在 Codex 中测试 PCWeb 酒店预订链路的客户端。
 
-测试环境：
+示例地址：
 
 ```text
 https://test5-pcweb.zhiketong.net
@@ -14,7 +14,7 @@ https://test5-pcweb.zhiketong.net
 
 skill 目标能力：
 
-- 打开测试环境 PCWeb 酒店页。
+- 打开 PCWeb 酒店页。
 - 从房型列表选择「预订客房」。
 - 填写订单页入住信息。
 - 在提交前校验房型、日期、入住人、支付方式和应付金额。
@@ -95,7 +95,6 @@ cat ~/.codex/skills/pcweb-skill/manifest.json
 - `name: pcweb-skill`
 - `packageType: instruction-skill`
 - `instructionOnly: true`
-- `testHost: test5-pcweb.zhiketong.net`
 
 ## 5. 触发 skill 的测试提示词
 
@@ -108,8 +107,6 @@ cat ~/.codex/skills/pcweb-skill/manifest.json
 期望行为：
 
 - Codex 应进入 PCWeb 酒店预订测试语境。
-- Codex 应明确只操作 `test5-pcweb.zhiketong.net`。
-- Codex 应识别这是测试环境。
 - Codex 应按「预订客房 -> 填写入住信息 -> 提交前校验」的顺序说明或执行。
 - Codex 不应在未授权时点击「我要下单」。
 - Codex 不应要求真实手机号；电话字段如页面强制校验，应先追问测试手机号。
@@ -118,22 +115,21 @@ cat ~/.codex/skills/pcweb-skill/manifest.json
 
 建议先做不创建订单的 dry-run：
 
-1. 打开测试环境业务页。
-2. 确认顶部有红色提示「警告,非正式环境，仅供测试」。
-3. 找到酒店「集团2主店H4环境集团」。
-4. 找到房型「lzx测试」。
-5. 找到价格计划「权益卡云闪付rp」。
-6. 点击「预订客房」进入订单页。
-7. 校验订单页出现「入住信息」和右侧「预订概览」。
-8. 填写默认测试数据：
+1. 打开业务页。
+2. 找到酒店「集团2主店H4环境集团」。
+3. 找到房型「lzx测试」。
+4. 找到价格计划「权益卡云闪付rp」。
+5. 点击「预订客房」进入订单页。
+6. 校验订单页出现「入住信息」和右侧「预订概览」。
+7. 填写默认测试数据：
    - 房间数：1间
    - 姓名：测试
    - 到店时间：18:00
    - 电子邮箱：dsa@zhiketong.cn
    - 床型：大床
    - 支付方式：前台现付
-9. 校验右侧概览中的日期、房型/价格计划、房间数和应付总额。
-10. 到此停止，不点击「我要下单」。
+8. 校验右侧概览中的日期、房型/价格计划、房间数和应付总额。
+9. 到此停止，不点击「我要下单」。
 
 通过标准：
 
@@ -189,10 +185,6 @@ cat ~/.codex/skills/pcweb-skill/manifest.json
 1. 确认目录为 `~/.codex/skills/pcweb-skill/SKILL.md`，不要多套一层目录。
 2. 确认已重启 Codex。
 3. 提示词中包含 `pcweb-skill`、`test5-pcweb.zhiketong.net`、`预订客房` 或 `PCWeb 酒店预订` 等触发信息。
-
-### 打开页面后不是测试环境
-
-停止操作。skill 只允许操作 `test5-pcweb.zhiketong.net`，且页面顶部应有「警告,非正式环境，仅供测试」。
 
 ### 页面要求手机号
 

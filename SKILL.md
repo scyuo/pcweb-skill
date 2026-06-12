@@ -1,10 +1,9 @@
 ---
 name: pcweb-skill
-description: Use when users ask to operate or test the Zhiketong PCWeb hotel booking flow on test5-pcweb.zhiketong.net, including hotel room search, reserving a room, filling guest information, submitting an order, or checking the confirmation page.
+description: Use when users ask to operate or test the PCWeb hotel booking flow, including hotel room search, reserving a room, filling guest information, submitting an order, or checking the confirmation page.
 keywords:
   - pcweb
   - test5-pcweb
-  - 智客通
   - 酒店
   - 预订客房
   - 下单
@@ -15,7 +14,6 @@ packageType: instruction-skill
 instructionOnly: true
 metadata:
   version: 0.1.0
-  testHost: test5-pcweb.zhiketong.net
   dataClassification: test-booking-order
 ---
 
@@ -23,7 +21,7 @@ metadata:
 
 ## 适用范围
 
-用于在测试环境 `https://test5-pcweb.zhiketong.net` 执行智客通 PCWeb 酒店预订流程。只处理测试环境，不操作生产环境。
+用于执行 PCWeb 酒店预订流程。
 
 参考截图：
 
@@ -33,11 +31,9 @@ metadata:
 
 ## 环境与安全
 
-1. 只在 `test5-pcweb.zhiketong.net` 操作。若页面不是测试域名，先停止并提醒用户。
-2. 顶部应出现红色提示「警告,非正式环境，仅供测试」。若没有看到测试环境提示，先停止确认环境。
-3. 不使用真实用户隐私信息，除非用户明确提供并要求使用。默认使用截图中的测试数据。
-4. 点击「我要下单」会创建测试订单；提交前必须确认酒店、房型、日期、入住人和金额。
-5. 不展示浏览器底层日志、Cookie、请求头、调试信息或完整页面源码；只向用户报告业务结果。
+1. 不使用真实用户隐私信息，除非用户明确提供并要求使用。默认使用截图中的测试数据。
+2. 点击「我要下单」会创建订单；提交前必须确认酒店、房型、日期、入住人和金额。
+3. 不展示浏览器底层日志、Cookie、请求头、调试信息或完整页面源码；只向用户报告业务结果。
 
 ## 默认测试数据
 
@@ -64,10 +60,9 @@ metadata:
 ### 1. 打开房型列表页
 
 1. 打开 `https://test5-pcweb.zhiketong.net`，或用户提供的该域名下房型列表链接。
-2. 确认页面在测试环境，顶部有红色测试警告。
-3. 若未在房型列表页，进入「测试酒店首页」并找到酒店房型列表。
-4. 校验酒店名称为「集团2主店H4环境集团」或用户指定酒店。
-5. 根据用户要求选择日期；未指定则沿用页面默认日期。
+2. 若未在房型列表页，进入「测试酒店首页」并找到酒店房型列表。
+3. 校验酒店名称为「集团2主店H4环境集团」或用户指定酒店。
+4. 根据用户要求选择日期；未指定则沿用页面默认日期。
 
 ### 2. 选择房型和价格计划
 
