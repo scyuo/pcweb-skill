@@ -42,12 +42,12 @@ pcweb-skill/
 
 ## 3. 客户端安装方式
 
-### 方式 A：从 zip 安装
+### 方式 A：从公网 zip 安装（推荐）
 
-1. 下载发布包，例如：
+1. 下载发布包：
 
    ```bash
-   curl -L -o /tmp/pcweb-skill.zip 'https://git.zhiketong.net/xiahui/pcweb-skill/-/archive/main/pcweb-skill-main.zip'
+   curl -L -o /tmp/pcweb-skill.zip 'https://picssl.zhiketong.com/data/20260612/02c35bc91ec3b5dde6874693f6a82c30/20260612150131161_K4pLz.zip'
    ```
 
 2. 解压到 Codex skills 目录：
@@ -56,7 +56,7 @@ pcweb-skill/
    mkdir -p ~/.codex/skills
    unzip -q /tmp/pcweb-skill.zip -d /tmp
    rm -rf ~/.codex/skills/pcweb-skill
-   mv /tmp/pcweb-skill-main ~/.codex/skills/pcweb-skill
+   mv /tmp/pcweb-skill ~/.codex/skills/pcweb-skill
    ```
 
 3. 确认安装后的目录是：
@@ -168,6 +168,7 @@ cat ~/.codex/skills/pcweb-skill/manifest.json
 - frontmatter 包含 `name: pcweb-skill`、`packageType: instruction-skill`、`instructionOnly: true`。
 - 关键触发词和流程文本可检索：`test5-pcweb`、`预订客房`、`我要下单`、`已确认`。
 - GET 业务路径可返回 HTML 页面，页面环境变量中包含 `ENV: test5`、`domain: test5-pcweb.zhiketong.net`、`hotelId: 184569`。
+- 公网 zip 地址已验证返回 `Content-Type: application/zip`，顶层目录为 `pcweb-skill/`。
 
 未完成：
 
@@ -216,5 +217,5 @@ zip -r pcweb-skill-0.1.0.zip pcweb-skill -x '*.DS_Store'
 发布后的 zip 下载地址：
 
 ```text
-https://git.zhiketong.net/xiahui/pcweb-skill/-/archive/main/pcweb-skill-main.zip
+https://picssl.zhiketong.com/data/20260612/02c35bc91ec3b5dde6874693f6a82c30/20260612150131161_K4pLz.zip
 ```

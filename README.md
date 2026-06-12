@@ -13,17 +13,17 @@ https://test5-pcweb.zhiketong.net
 ## 下载地址
 
 ```text
-https://git.zhiketong.net/xiahui/pcweb-skill/-/archive/main/pcweb-skill-main.zip
+https://picssl.zhiketong.com/data/20260612/02c35bc91ec3b5dde6874693f6a82c30/20260612150131161_K4pLz.zip
 ```
 
 ## Codex 安装
 
 ```bash
-curl -L -o /tmp/pcweb-skill.zip 'https://git.zhiketong.net/xiahui/pcweb-skill/-/archive/main/pcweb-skill-main.zip'
+curl -L -o /tmp/pcweb-skill.zip 'https://picssl.zhiketong.com/data/20260612/02c35bc91ec3b5dde6874693f6a82c30/20260612150131161_K4pLz.zip'
 mkdir -p ~/.codex/skills
 unzip -q /tmp/pcweb-skill.zip -d /tmp
 rm -rf ~/.codex/skills/pcweb-skill
-mv /tmp/pcweb-skill-main ~/.codex/skills/pcweb-skill
+mv /tmp/pcweb-skill ~/.codex/skills/pcweb-skill
 ```
 
 重启 Codex 后使用：

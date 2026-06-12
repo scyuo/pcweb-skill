@@ -168,9 +168,9 @@
       <text x="356" y="50" class="row-desc">复制下面内容发给你的智能体：</text>
       <rect x="32" y="86" width="898" height="160" fill="#020617" stroke="#164e63" stroke-width="2"/>
       <text x="70" y="126" class="code">请下载安装 PCWeb Skill:</text>
-      <text x="70" y="162" class="code">https://git.zhiketong.net/xiahui/</text>
-      <text x="70" y="198" class="code">pcweb-skill/-/archive/main/</text>
-      <text x="70" y="234" class="code">pcweb-skill-main.zip</text>
+      <text x="70" y="162" class="code">https://picssl.zhiketong.com/data/</text>
+      <text x="70" y="198" class="code">20260612/02c35bc91ec3b5dde6874693f6a82c30/</text>
+      <text x="70" y="234" class="code">20260612150131161_K4pLz.zip</text>
       <rect x="856" y="106" width="54" height="54" rx="12" fill="#555" opacity="0.85"/>
       <path d="M875 121 H895 V141 H875 Z M868 128 H888 V148 H868 Z" fill="none" stroke="#ffffff" stroke-width="3"/>
     </g>
