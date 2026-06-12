@@ -48,7 +48,7 @@ mv /tmp/pcweb-skill ~/.codex/skills/pcweb-skill
 - `manifest.json`：skill 包元信息。
 - `CLIENT_INSTALL_USAGE.md`：面向其它客户端的安装与测试说明。
 - `pcweb-skill-install-guide.png`：安装方式宣传图。
-- `预订1.png`、`下单.png`、`确认订单.png`：流程参考截图。
+- `booking-list.png`、`submit-order.png`、`confirm-order.png`：源码内流程参考截图，只用于人工理解，不放进安装包。
 
 ## 注意事项
 

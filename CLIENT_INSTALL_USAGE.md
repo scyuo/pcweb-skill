@@ -30,16 +30,18 @@ skill 目标能力：
 pcweb-skill/
   SKILL.md
   manifest.json
-  预订1.png
-  下单.png
-  确认订单.png
+  README.md
+  CLIENT_INSTALL_USAGE.md
+  pcweb-skill-install-guide.png
+  pcweb-skill-install-guide.svg
 ```
 
 其中：
 
 - `SKILL.md` 是 Codex 读取的核心 instruction skill。
 - `manifest.json` 用于标识技能包名称与版本。
-- 三张截图只用于人工理解历史页面，不是运行时必需文件。
+- `booking-list.png`、`submit-order.png`、`confirm-order.png` 只保留在源码目录供人工理解，不放进安装包。
+- 发布包只包含运行和安装说明必需文件，避免客户端解压到无关素材。
 
 ## 3. 客户端安装方式
 
@@ -254,7 +256,7 @@ cat ~/.codex/skills/pcweb-skill/manifest.json
 在 `pcweb-skill` 的上级目录执行：
 
 ```bash
-zip -r pcweb-skill-0.1.0.zip pcweb-skill -x '*.DS_Store'
+git archive --format=zip --output=/tmp/pcweb-skill-0.1.0.zip --prefix=pcweb-skill/ HEAD SKILL.md manifest.json README.md CLIENT_INSTALL_USAGE.md pcweb-skill-install-guide.png pcweb-skill-install-guide.svg
 ```
 
 发布后的 zip 下载地址：
