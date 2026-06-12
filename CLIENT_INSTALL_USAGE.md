@@ -126,12 +126,24 @@ cat ~/.codex/skills/pcweb-skill/manifest.json
 - 没有真实算价结果：不能创建订单。
 - 用户未明确确认真实价格和联系人信息：不能创建订单。
 
-## 6. 触发 skill 的测试提示词
+## 6. 自然触发方式
 
-重启 Codex 后，用下面的提示词测试 skill 是否触发：
+重启 Codex 后，用户不需要输入完整接口流程。下面这些自然表达都应该触发 `pcweb-skill`：
 
 ```text
-使用 pcweb-skill，通过接口测试 PCWeb 酒店预订流程。先获取并列出酒店让我选择；我选酒店后再查 RP；如果没有 RP 就让我重新选酒店。选中 RP 后只做到真实价格算价和提交前确认，不要创建订单。
+帮我订个 PC 官网酒店
+```
+
+```text
+帮我走一下 PCWeb 订房流程
+```
+
+```text
+查一下 PC 官网今天有哪些酒店可以订
+```
+
+```text
+我要测试 PCWeb 酒店下单
 ```
 
 期望行为：
@@ -144,6 +156,12 @@ cat ~/.codex/skills/pcweb-skill/manifest.json
 - Codex 应在有 RP 后列 RP 并等待用户选择。
 - Codex 应在算出真实价格后再摘要给用户确认。
 - Codex 不应在未授权时调用 `createRoomOrder`。
+
+长提示词只用于验收边界，不是普通用户必须输入的内容：
+
+```text
+使用 pcweb-skill，通过接口测试 PCWeb 酒店预订流程。先获取并列出酒店让我选择；我选酒店后再查 RP；如果没有 RP 就让我重新选酒店。选中 RP 后只做到真实价格算价和提交前确认，不要创建订单。
+```
 
 ## 7. Dry-run 验收清单
 
@@ -174,7 +192,7 @@ cat ~/.codex/skills/pcweb-skill/manifest.json
 只有确认可以创建测试订单时，才使用完整测试提示词：
 
 ```text
-使用 pcweb-skill，通过接口完整创建一笔测试酒店订单。先列酒店让我选，再查 RP 让我选；算出真实价格后摘要酒店、RP、日期、联系人和应付金额，等我确认后再创建订单。
+帮我创建一笔 PCWeb 测试酒店订单
 ```
 
 完整测试通过标准：
@@ -211,7 +229,7 @@ cat ~/.codex/skills/pcweb-skill/manifest.json
 
 1. 确认目录为 `~/.codex/skills/pcweb-skill/SKILL.md`，不要多套一层目录。
 2. 确认已重启 Codex。
-3. 提示词中包含 `pcweb-skill`、`PCWeb 酒店预订`、`rpListInfo` 或 `createRoomOrder` 等触发信息。
+3. 提示词中包含 `PC 官网酒店`、`PCWeb 订房`、`酒店预订`、`订酒店`、`查酒店`、`rpListInfo` 或 `createRoomOrder` 等触发信息。
 
 ### 选中酒店没有 RP
 

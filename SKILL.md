@@ -1,10 +1,16 @@
 ---
 name: pcweb-skill
-description: Use when users ask to operate or test the PCWeb hotel booking flow through conversational API steps, including listing hotels, choosing room products, calculating price, creating an order, checking pay status, or reading order detail.
+description: Use when users ask to book, reserve, order, or test PCWeb/PC官网 hotels, including natural requests like 订酒店、订房、酒店预订、查酒店、选房型/RP、算价、下单、查订单.
 keywords:
   - pcweb
+  - PC官网
   - test5-pcweb
   - 酒店
+  - 酒店预订
+  - 订酒店
+  - 订房
+  - 查酒店
+  - 房型
   - rpListInfo
   - createRoomOrder
   - checkPayStatus
@@ -24,6 +30,16 @@ metadata:
 ## 适用范围
 
 用于在会话界面中通过 PCWeb 接口完成酒店预订流程。不要要求用户打开网页或自己点击页面；应由助手调用接口、整理选项、让用户在对话中选择和确认。
+
+用户不需要提供完整流程提示词。只要用户表达 PCWeb/PC 官网订酒店、订房、查酒店、选房型、算价、下单或查订单，就按本 skill 的固定接口链路推进。
+
+自然触发示例：
+
+- 帮我订个 PC 官网酒店。
+- 帮我走一下 PCWeb 订房流程。
+- 查一下 PC 官网今天有哪些酒店可以订。
+- 我要测试 PCWeb 酒店下单。
+- 帮我查这个订单的状态。
 
 ## 安全规则
 
