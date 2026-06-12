@@ -52,7 +52,7 @@ pcweb-skill/
 1. 下载发布包：
 
    ```bash
-   curl -L -o /tmp/pcweb-skill.zip 'https://picssl.zhiketong.com/data/20260612/02c35bc91ec3b5dde6874693f6a82c30/20260612150131161_K4pLz.zip'
+   curl -L -o /tmp/pcweb-skill.zip 'https://github.com/scyuo/pcweb-skill/releases/download/v0.1.0/pcweb-skill.zip'
    ```
 
 2. 解压到 Codex skills 目录：
@@ -266,5 +266,5 @@ git archive --format=zip --output=/tmp/pcweb-skill-0.1.0.zip --prefix=pcweb-skil
 发布后的 zip 下载地址：
 
 ```text
-https://picssl.zhiketong.com/data/20260612/02c35bc91ec3b5dde6874693f6a82c30/20260612150131161_K4pLz.zip
+https://github.com/scyuo/pcweb-skill/releases/download/v0.1.0/pcweb-skill.zip
 ```
