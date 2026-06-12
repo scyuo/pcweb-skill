@@ -13,13 +13,13 @@ https://test5-pcweb.zhiketong.net
 ## 下载地址
 
 ```text
-https://github.com/scyuo/pcweb-skill/releases/download/v0.1.0/pcweb-skill.zip
+https://raw.githubusercontent.com/scyuo/pcweb-skill/main/dist/pcweb-skill.zip
 ```
 
 ## Codex 安装
 
 ```bash
-curl -L -o /tmp/pcweb-skill.zip 'https://github.com/scyuo/pcweb-skill/releases/download/v0.1.0/pcweb-skill.zip'
+curl -L -o /tmp/pcweb-skill.zip 'https://raw.githubusercontent.com/scyuo/pcweb-skill/main/dist/pcweb-skill.zip'
 mkdir -p ~/.codex/skills
 unzip -q /tmp/pcweb-skill.zip -d /tmp
 rm -rf ~/.codex/skills/pcweb-skill
