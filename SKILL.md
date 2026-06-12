@@ -1,15 +1,17 @@
 ---
 name: pcweb-skill
-description: Use when users ask to operate or test the PCWeb hotel booking flow, including hotel room search, reserving a room, filling guest information, submitting an order, or checking the confirmation page.
+description: Use when users ask to operate or test the PCWeb hotel booking flow through conversational API steps, including listing hotels, choosing room products, calculating price, creating an order, checking pay status, or reading order detail.
 keywords:
   - pcweb
   - test5-pcweb
   - 酒店
-  - 预订客房
+  - rpListInfo
+  - createRoomOrder
+  - checkPayStatus
+  - getOrderDetail
   - 下单
   - 确认订单
   - 入住信息
-  - 测试酒店首页
 packageType: instruction-skill
 instructionOnly: true
 metadata:
@@ -17,115 +19,179 @@ metadata:
   dataClassification: test-booking-order
 ---
 
-# PCWeb 酒店预订测试助手
+# PCWeb 酒店预订会话助手
 
 ## 适用范围
 
-用于执行 PCWeb 酒店预订流程。
+用于在会话界面中通过 PCWeb 接口完成酒店预订流程。不要要求用户打开网页或自己点击页面；应由助手调用接口、整理选项、让用户在对话中选择和确认。
 
-参考截图：
+## 安全规则
 
-- `预订1.png`：酒店房型列表页，点击房价右侧的「预订客房」进入订单页。
-- `下单.png`：订单填写页，填写入住信息后点击底部「我要下单」。
-- `确认订单.png`：订单确认页，校验状态、入住信息、支付方式和应付金额。
+1. 默认不需要 Cookie/token，也不把登录态作为前置条件；不要向用户索要 Cookie/token 来验证用户信息。
+2. 不把手机号、订单号、接口完整响应或完整请求头写入文档、日志或最终回复。
+3. 接口返回登录失效、权限不足、验证码、风控或 HTML 登录页时，按接口异常处理并停止，不要默认要求用户提供凭证。
+4. `createRoomOrder` 会创建订单；调用前必须摘要酒店、日期、房型/RP、入住人、手机号、支付方式、优惠和应付金额，并得到用户明确确认。
+5. 不使用真实用户隐私信息，除非用户明确提供并要求使用。创建订单所需手机号必须由用户提供测试手机号。
+6. 默认用中文回复，只输出业务结果和需要用户选择/确认的事项，不输出调试日志。
 
-## 环境与安全
+## 默认参数
 
-1. 不使用真实用户隐私信息，除非用户明确提供并要求使用。默认使用截图中的测试数据。
-2. 点击「我要下单」会创建订单；提交前必须确认酒店、房型、日期、入住人和金额。
-3. 不展示浏览器底层日志、Cookie、请求头、调试信息或完整页面源码；只向用户报告业务结果。
-
-## 默认测试数据
-
-用户未指定时，按截图里的测试数据执行：
+用户未指定时：
 
 | 字段 | 默认值 |
 | --- | --- |
-| 酒店 | 集团2主店H4环境集团 |
-| 房型 | lzx测试 |
-| 房价/产品 | 权益卡云闪付rp |
-| 房间数 | 1间 |
+| 入住日期 | 当前日期 |
+| 离店日期 | 入住日期后 1 天 |
+| 房间数 | 1 |
+| 入住人数 | 1 |
 | 姓名 | 测试 |
-| 电话 | 留空；若页面强制要求，先询问用户 |
+| 手机号 | 不默认填写；创建订单前询问测试手机号 |
+| 邮箱 | dsa@zhiketong.cn |
 | 到店时间 | 18:00 |
-| 电子邮箱 | dsa@zhiketong.cn |
-| 床型 | 大床 |
-| 特别要求 | 留空 |
-| 支付方式 | 前台现付 |
+| 支付方式 | counter |
 
-日期优先使用用户指定日期；用户未指定时，使用页面当前默认的入住/离店日期。不要把截图日期写死到后续任务中。
+日期优先使用用户指定值。不要把示例里的 `2026-06-12`、`2026-06-13` 写死到后续任务中。
 
-## 操作流程
+## 接口调用约定
 
-### 1. 打开房型列表页
+基础域名：
 
-1. 打开 `https://test5-pcweb.zhiketong.net`，或用户提供的该域名下房型列表链接。
-2. 若未在房型列表页，进入「测试酒店首页」并找到酒店房型列表。
-3. 校验酒店名称为「集团2主店H4环境集团」或用户指定酒店。
-4. 根据用户要求选择日期；未指定则沿用页面默认日期。
+```text
+https://test5-pcweb.zhiketong.net
+```
 
-### 2. 选择房型和价格计划
+请求约定：
 
-1. 在房型列表中找到用户指定房型；未指定时使用截图中的「lzx测试」。
-2. 在该房型下选择用户指定价格计划；未指定时使用截图中的「权益卡云闪付rp」。
-3. 点击该价格计划右侧的「预订客房」。
-4. 若用户要求不可取消、有罚金、预付先付等特定规则，按价格计划名称匹配，不要只按价格最低选择。
+- 默认不带 Cookie/token 调用接口。
+- `zkt_trace_id`、`zkt_device_id` 若调用方没有现成值，可以生成一次性值或省略；不要因此阻塞流程。
+- 所有接口按 JSON 解析；若返回 HTML，按登录失效或异常处理。
+- URL 查询参数和 JSON body 中的 `hotel_id`/`hotelId`、`productId`、日期必须保持一致。
 
-### 3. 填写订单页
+通用请求头模板：
 
-订单页应显示房型、价格计划、取消规则提示和右侧「预订概览」。按标签填写：
+```text
+Accept: application/json, text/plain, */*
+Content-Type: application/json
+Origin: https://test5-pcweb.zhiketong.net
+Referer: https://test5-pcweb.zhiketong.net/
+X_REQUESTED_WITH: XMLHttpRequest
+language: zh
+zkt_device_id: <runtime-or-generated-device-id>
+zkt_trace_id: <runtime-or-generated-trace-id>
+```
 
-1. 房间数：默认 `1间`，或按用户要求选择。
-2. 姓名：默认 `测试`，或使用用户提供姓名。
-3. 电话：默认留空；如果页面校验要求手机号，停止并询问用户提供测试手机号。
-4. 到店时间：默认 `18:00`，或按用户要求选择。
-5. 电子邮箱：默认 `dsa@zhiketong.cn`，或使用用户提供邮箱。
-6. 床型选择：默认选择「大床」，除非用户指定其它床型。
-7. 特别要求：默认留空；用户有要求时原样填写。
-8. 支付方式：确认显示「前台现付」。
+## 接口列表
 
-提交前校验右侧概览：日期、房费、房型/价格计划、房间数、应付总额。若金额或产品与预期不一致，先停止并询问用户。
+按用户提供的接口整理如下。示例中的 `hotelId`、`productId`、日期、订单号只表示字段关系，必须使用上一步接口返回或用户选择的真实值。
 
-### 4. 提交订单
+| 顺序 | 接口 | 请求 | 作用 | 产出/门禁 |
+| --- | --- | --- | --- | --- |
+| 1 | `getPageInfo` | `POST /brand/api/webpage/getPageInfo?` `{"pageId":""}` | 获取页面配置和酒店入口数据 | 提取酒店候选；没有酒店就停止 |
+| 2 | `layout/detail` | `POST /brand/api/layout/detail?` `{}` | 补充品牌/布局/酒店信息 | 可与 `getPageInfo` 合并整理酒店列表 |
+| 3 | `layout/detail` | `POST /brand/api/layout/detail?checkInDate=<checkInDate>&checkOutDate=<checkOutDate>&hotel_id=<hotelId>` `{}` | 获取选中酒店在指定日期的房型/RP详情 | 必须在用户选酒店后调用 |
+| 4 | `rpListInfo` | `POST /brand/api/booking/rpListInfo?checkInDate=<checkInDate>&checkOutDate=<checkOutDate>&hotel_id=<hotelId>` `{"checkInDate":"<checkInDate>","checkOutDate":"<checkOutDate>","hotelId":"<hotelId>"}` | 获取活动/RP列表 | 核心门禁；没有 RP 就让用户重选酒店或日期 |
+| 5 | `getPcHotelByHotelId` | `POST /brand/api/webpage/getPcHotelByHotelId?checkInDate=<checkInDate>&checkOutDate=<checkOutDate>&hotel_id=<hotelId>` `{"hotelId":"<hotelId>"}` | 获取选中酒店 PC 侧详情 | 补充酒店名、地址、规则等展示信息 |
+| 6 | `submitOrderPageInfo` | `POST /brand/api/booking/submitOrderPageInfo?hotel_id=<hotelId>&productId=<productId>&checkInDate=<checkInDate>&checkOutDate=<checkOutDate>` | 获取订单页初始化信息 | 必须在用户选 RP 后调用，提取 `memberLevelId` 等算价字段 |
+| 7 | `submitOrderPageCalculatePrice` | `POST /brand/api/booking/submitOrderPageCalculatePrice?hotel_id=<hotelId>&productId=<productId>&checkInDate=<checkInDate>&checkOutDate=<checkOutDate>` | 按真实房间数、会员等级和优惠算价 | 得到真实价格；没有真实应付金额不能下单 |
+| 8 | `createRoomOrder` | `POST /brand/api/pay/createRoomOrder?hotel_id=<hotelId>&productId=<productId>&checkInDate=<checkInDate>&checkOutDate=<checkOutDate>` | 创建订单 | 必须在展示真实价格并获用户确认后调用 |
+| 9 | `checkPayStatus` | `POST /brand/api/pay/checkPayStatus?hotel_id=<hotelId>&productId=<productId>&checkInDate=<checkInDate>&checkOutDate=<checkOutDate>` `{"platformOrderId":<platformOrderId>}` | 查询支付/订单处理状态 | 使用创建订单返回的 `platformOrderId` |
+| 10 | `getOrderDetail` | `POST /brand/api/booking/getOrderDetail?hotel_id=<hotelId>&orderId=<orderId>` `{"orderId":"<orderId>","typesIndent":""}` | 获取订单详情 | 使用创建订单或状态接口返回的 `orderId` |
 
-1. 点击底部「我要下单」前，确保已完成提交前校验。
-2. 若页面有二次确认弹窗，阅读弹窗内容；只有含义仍是确认创建测试订单时才继续。
-3. 点击「我要下单」。
+## 必须串接流程
 
-### 5. 校验确认页
+### 1. 列酒店并等待用户选择
 
-确认页应出现「已确认」。校验并向用户摘要：
+调用 `getPageInfo`，必要时补充调用无日期的 `layout/detail`。把接口返回的酒店信息整理成会话选项，只展示必要字段：编号、酒店名、`hotelId`、城市/地址/标签/状态。
 
-- 酒店名称
-- 房型和价格计划
-- 入离日期和晚数
-- 房间数
-- 入住人姓名、到店时间、电子邮箱
+```text
+请选择酒店：
+1. <hotelName>（hotelId: <hotelId>，地址：<address>）
+2. ...
+```
+
+必须等待用户选择酒店。没有用户选择的 `hotelId`，不能调用 RP、订单页、算价或下单接口。
+
+### 2. 查选中酒店是否有 RP
+
+用户选定酒店后，用该 `hotelId` 和日期调用：
+
+```text
+layout/detail?checkInDate=<checkInDate>&checkOutDate=<checkOutDate>&hotel_id=<hotelId>
+rpListInfo?checkInDate=<checkInDate>&checkOutDate=<checkOutDate>&hotel_id=<hotelId>
+getPcHotelByHotelId?checkInDate=<checkInDate>&checkOutDate=<checkOutDate>&hotel_id=<hotelId>
+```
+
+`rpListInfo` 是 RP 是否可继续的核心依据：
+
+- 没有 RP/产品：告诉用户“该酒店在当前日期没有返回可订 RP”，请用户重新选择酒店或日期。
+- 有 RP/产品：按编号列出 RP，展示房型名、RP/价格计划名、`productId`、价格、优惠、取消规则、库存或可订状态。
+
+必须等待用户选择 RP。没有用户选择的 `productId`，不能调用订单页、算价或下单接口。
+
+### 3. 获取订单页信息
+
+用户选定 RP 后调用 `submitOrderPageInfo`。提取后续算价和下单需要的字段，包括但不限于酒店名、房型/RP、基础价、会员等级、取消规则、可用优惠、`memberLevelId`、`saleHotelId`、`businessType`、`priceType`、`productType`。
+
+字段不存在时不要套用示例值；缺少必要字段就告诉用户接口缺少什么，并停止在当前步骤。
+
+### 4. 算出真实价格
+
+调用 `submitOrderPageCalculatePrice`，传入用户确认的日期、酒店、RP、房间数，以及订单页信息返回的 `memberLevelId` 等字段。
+
+必须从算价响应中提取真实价格：
+
+- 原价或房费
+- 优惠金额
+- 应付金额
+- 使用的优惠/活动规则
+
+如果算价接口失败、没有返回应付金额，或算价结果和订单页信息明显不一致，停止并向用户说明，不允许创建订单。
+
+### 5. 展示真实价格并获得确认
+
+下单前必须在会话里摘要：
+
+- 酒店、入住/离店日期、晚数
+- 房型/RP、`productId`
+- 房间数、入住人数
+- 原价、优惠、真实应付金额
 - 支付方式
-- 应付总额
 - 取消规则或温馨提示
+- 联系人姓名、测试手机号、邮箱、到店时间
 
-若确认页没有出现「已确认」，或金额、房型、入住信息不一致，报告异常并说明停在哪一步。
+只有用户明确确认真实价格和联系人信息后，才能调用 `createRoomOrder`。
 
-## 浏览器操作建议
+### 6. 创建订单
 
-- 优先用可见文本定位按钮和表单标签，例如「预订客房」「我要下单」「返回上一级」「入住信息」「应付总额」「已确认」。
-- 避免依赖动态 class 名或截图坐标；坐标只作为最后兜底。
-- 若页面加载慢，等待关键文本出现后再继续。
-- 若出现登录、权限、验证码、白屏或网络错误，停止并报告，不要猜测绕过。
-- 若页面表单控件是下拉框，先点击控件，再按可见选项文本选择。
+用 `submitOrderPageInfo` 和 `submitOrderPageCalculatePrice` 的真实返回值组装 `createRoomOrder` 入参。不要硬编码示例请求里的 `hotelId`、`productId`、价格、优惠规则或订单号。
 
-## 输出规则
+必填信息来源：
 
-1. 默认用中文回复。
-2. 不输出冗长过程日志，只报告当前步骤、关键结果和需要用户确认的事项。
-3. 成功创建测试订单后，输出「已确认」状态、应付金额和主要入住信息。
-4. 失败时输出失败页面、已完成步骤、看到的错误文案和下一步建议。
+- `hotelId`、`hotelName`：用户选择的酒店和接口返回的酒店信息
+- `productId`：用户选择的 RP/产品
+- `totalPrice`、`newTotalPrice`、`discountInfo`：算价接口真实结果
+- `promotionRuleIdList`：算价或 RP 接口真实结果
+- `contacts`：用户确认的测试联系人
+- `saleHotelId`、`businessType`、`priceType`、`productType`：订单页接口真实结果
 
-## 常见坑
+### 7. 查询状态和订单详情
 
-- 截图里的日期只是示例，不要在用户未指定时硬编码。
-- 房型下有多个价格计划，必须按用户指定规则或默认计划名称选择。
-- 「我要下单」是创建测试订单的动作，点击前必须校验右侧概览。
-- 电话字段截图中为空，不要擅自填真实手机号。
-- 订单确认页右侧金额是最终校验重点，不能只看订单页表单已填写。
+创建订单成功后，先用返回的 `platformOrderId` 调 `checkPayStatus`，再用返回或可提取的 `orderId` 调 `getOrderDetail`。缺少 `platformOrderId` 或 `orderId` 时，不猜测订单号。
+
+最终向用户输出：
+
+- 订单状态
+- 订单号
+- 酒店、房型/RP、入离日期、房间数
+- 入住人、到店时间、邮箱
+- 支付方式、应付金额、优惠
+- 接口返回的业务提示或异常
+
+## 异常处理
+
+- 酒店列表为空：提示用户更换日期或提供可用页面信息。
+- 选定酒店无 RP：明确说明“该酒店当前日期没有返回可订 RP”，让用户重新选择酒店或日期。
+- RP 与用户要求不匹配：列出当前可选 RP，不自动替代。
+- 算价金额与订单页金额不一致：停止，展示两边金额差异并请用户确认。
+- 创建订单失败：展示业务错误文案、停留步骤和已使用的酒店/RP/日期，不重试创建订单，除非用户明确要求。
+- 状态查询缺少 `platformOrderId` 或 `orderId`：报告响应缺少关键字段，不猜测订单号。

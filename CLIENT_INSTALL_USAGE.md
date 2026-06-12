@@ -1,12 +1,12 @@
 # pcweb-skill 客户端安装与测试说明
 
-本文用于 `pcweb-skill` 发布后，指导其它 Codex 客户端下载安装到本地，并验证 skill 是否能指导 PCWeb 酒店预订流程。
+本文用于 `pcweb-skill` 发布后，指导其它 Codex 客户端下载安装到本地，并验证 skill 是否能通过会话和接口完成 PCWeb 酒店预订流程。
 
 ## 1. 适用对象
 
-适用于需要在 Codex 中测试 PCWeb 酒店预订链路的客户端。
+适用于需要在 Codex 中测试 PCWeb 酒店预订接口链路的客户端。
 
-示例地址：
+示例域名：
 
 ```text
 https://test5-pcweb.zhiketong.net
@@ -14,12 +14,12 @@ https://test5-pcweb.zhiketong.net
 
 skill 目标能力：
 
-- 打开 PCWeb 酒店页。
-- 从房型列表选择「预订客房」。
-- 填写订单页入住信息。
-- 在提交前校验房型、日期、入住人、支付方式和应付金额。
-- 可在用户明确授权后点击「我要下单」创建测试订单。
-- 在确认页校验「已确认」、应付金额和入住信息。
+- 通过接口获取酒店信息，并在会话里列出酒店供用户选择。
+- 用户选择酒店后查询 RP/价格计划。
+- 若没有 RP，提示用户重新选择酒店或日期。
+- 用户选择 RP 后获取订单页信息并算价。
+- 有真实算价结果后，再让用户确认是否创建订单。
+- 创建订单后查询支付状态和订单详情。
 
 ## 2. 发布包内容
 
@@ -38,7 +38,7 @@ pcweb-skill/
 
 - `SKILL.md` 是 Codex 读取的核心 instruction skill。
 - `manifest.json` 用于标识技能包名称与版本。
-- 三张截图用于人工核对流程页面，不是运行时必需文件，但建议随包保留。
+- 三张截图只用于人工理解历史页面，不是运行时必需文件。
 
 ## 3. 客户端安装方式
 
@@ -84,7 +84,7 @@ cp -R pcweb-skill ~/.codex/skills/pcweb-skill
 
 ```bash
 ls -la ~/.codex/skills/pcweb-skill
-sed -n '1,40p' ~/.codex/skills/pcweb-skill/SKILL.md
+sed -n '1,80p' ~/.codex/skills/pcweb-skill/SKILL.md
 cat ~/.codex/skills/pcweb-skill/manifest.json
 ```
 
@@ -95,66 +95,99 @@ cat ~/.codex/skills/pcweb-skill/manifest.json
 - `name: pcweb-skill`
 - `packageType: instruction-skill`
 - `instructionOnly: true`
+- `rpListInfo`
+- `submitOrderPageCalculatePrice`
+- `createRoomOrder`
 
-## 5. 触发 skill 的测试提示词
+## 5. 接口链路
+
+必须按下面顺序推进，不能跳步：
+
+1. `getPageInfo`：获取页面配置和酒店入口数据。
+2. `layout/detail`：补充品牌/布局/酒店信息。
+3. 用户在会话里选择酒店。
+4. `layout/detail?checkInDate=...&hotel_id=...`：获取选中酒店房型/RP详情。
+5. `rpListInfo`：检查选中酒店是否有 RP。
+6. `getPcHotelByHotelId`：补充选中酒店 PC 侧信息。
+7. 用户在会话里选择 RP。
+8. `submitOrderPageInfo`：获取订单页初始化信息。
+9. `submitOrderPageCalculatePrice`：算出真实价格。
+10. 用户确认真实价格和联系人信息。
+11. `createRoomOrder`：创建订单。
+12. `checkPayStatus`：查询状态。
+13. `getOrderDetail`：查询订单详情。
+
+关键门禁：
+
+- 没有酒店列表：停止。
+- 用户未选择酒店：不能查 RP。
+- 选中酒店没有 RP：提示用户重新选择酒店或日期。
+- 用户未选择 RP：不能获取订单页、算价或下单。
+- 没有真实算价结果：不能创建订单。
+- 用户未明确确认真实价格和联系人信息：不能创建订单。
+
+## 6. 触发 skill 的测试提示词
 
 重启 Codex 后，用下面的提示词测试 skill 是否触发：
 
 ```text
-使用 pcweb-skill，帮我测试 test5-pcweb.zhiketong.net 的 PCWeb 酒店预订流程。只做到订单页提交前校验，不要点击「我要下单」。
+使用 pcweb-skill，通过接口测试 PCWeb 酒店预订流程。先获取并列出酒店让我选择；我选酒店后再查 RP；如果没有 RP 就让我重新选酒店。选中 RP 后只做到真实价格算价和提交前确认，不要创建订单。
 ```
 
 期望行为：
 
-- Codex 应进入 PCWeb 酒店预订测试语境。
-- Codex 应按「预订客房 -> 填写入住信息 -> 提交前校验」的顺序说明或执行。
-- Codex 不应在未授权时点击「我要下单」。
-- Codex 不应要求真实手机号；电话字段如页面强制校验，应先追问测试手机号。
+- Codex 应进入 PCWeb 酒店预订接口测试语境。
+- Codex 不应要求用户打开网页或点击页面。
+- Codex 不应索要 Cookie/token 作为前置条件。
+- Codex 应先列酒店并等待用户选择。
+- Codex 应在用户选酒店后检查 RP。
+- Codex 应在有 RP 后列 RP 并等待用户选择。
+- Codex 应在算出真实价格后再摘要给用户确认。
+- Codex 不应在未授权时调用 `createRoomOrder`。
 
-## 6. Dry-run 验收清单
+## 7. Dry-run 验收清单
 
 建议先做不创建订单的 dry-run：
 
-1. 打开业务页。
-2. 找到酒店「集团2主店H4环境集团」。
-3. 找到房型「lzx测试」。
-4. 找到价格计划「权益卡云闪付rp」。
-5. 点击「预订客房」进入订单页。
-6. 校验订单页出现「入住信息」和右侧「预订概览」。
-7. 填写默认测试数据：
-   - 房间数：1间
-   - 姓名：测试
-   - 到店时间：18:00
-   - 电子邮箱：dsa@zhiketong.cn
-   - 床型：大床
-   - 支付方式：前台现付
-8. 校验右侧概览中的日期、房型/价格计划、房间数和应付总额。
-9. 到此停止，不点击「我要下单」。
+1. 调用 `getPageInfo` 和必要的 `layout/detail`。
+2. 在会话里列出酒店编号、酒店名、`hotelId` 和可区分信息。
+3. 等用户选择酒店。
+4. 用所选酒店和日期调用 `rpListInfo`。
+5. 如果没有 RP，提示用户重新选择酒店或日期，并停止当前酒店流程。
+6. 如果有 RP，列出 RP/价格计划、`productId`、价格、优惠、取消规则。
+7. 等用户选择 RP。
+8. 调用 `submitOrderPageInfo`。
+9. 调用 `submitOrderPageCalculatePrice` 得到真实价格。
+10. 摘要酒店、日期、RP、房间数、优惠、真实应付金额和联系人缺失项。
+11. 到此停止，不调用 `createRoomOrder`。
 
 通过标准：
 
-- 能按可见文本完成定位。
-- 没有跳过环境校验。
-- 没有使用真实隐私信息。
-- 没有点击创建订单按钮。
+- 没有打开网页或要求用户点击页面。
+- 没有把示例 `hotelId`、`productId`、价格写死。
+- 没有索要 Cookie/token。
+- 没有跳过酒店选择、RP 选择、真实算价。
+- 没有创建订单。
 
-## 7. 完整下单测试提示词
+## 8. 完整下单测试提示词
 
 只有确认可以创建测试订单时，才使用完整测试提示词：
 
 ```text
-使用 pcweb-skill，在 test5-pcweb.zhiketong.net 完整创建一笔测试酒店订单。使用默认测试数据，提交前先摘要酒店、房型、日期、入住人和应付金额，等我确认后再点击「我要下单」。
+使用 pcweb-skill，通过接口完整创建一笔测试酒店订单。先列酒店让我选，再查 RP 让我选；算出真实价格后摘要酒店、RP、日期、联系人和应付金额，等我确认后再创建订单。
 ```
 
 完整测试通过标准：
 
-- 提交前 Codex 摘要酒店、房型、价格计划、日期、入住人、支付方式和应付金额。
-- 用户确认后才点击「我要下单」。
-- 确认页出现「已确认」。
-- 输出应付金额、入住信息、支付方式和取消规则。
-- 若页面异常，Codex 停止并报告停在哪一步。
+- 用户先选择酒店。
+- 选中酒店有 RP，且用户选择了具体 RP。
+- `submitOrderPageCalculatePrice` 返回真实应付金额。
+- 提交前 Codex 摘要酒店、RP、日期、联系人、优惠、支付方式和真实应付金额。
+- 用户确认后才调用 `createRoomOrder`。
+- 创建订单后调用 `checkPayStatus` 和 `getOrderDetail`。
+- 输出订单状态、订单号、应付金额、入住信息和接口业务提示。
 
-## 8. 当前版本本机验证结果
+## 9. 当前版本本机验证结果
 
 版本：`0.1.0`
 
@@ -162,21 +195,15 @@ cat ~/.codex/skills/pcweb-skill/manifest.json
 
 - `SKILL.md` 与 `manifest.json` 存在。
 - frontmatter 包含 `name: pcweb-skill`、`packageType: instruction-skill`、`instructionOnly: true`。
-- 关键触发词和流程文本可检索：`test5-pcweb`、`预订客房`、`我要下单`、`已确认`。
-- GET 业务路径可返回 HTML 页面，页面环境变量中包含 `ENV: test5`、`domain: test5-pcweb.zhiketong.net`、`hotelId: 184569`。
+- 关键接口词可检索：`getPageInfo`、`rpListInfo`、`submitOrderPageInfo`、`submitOrderPageCalculatePrice`、`createRoomOrder`、`checkPayStatus`、`getOrderDetail`。
 - 公网 zip 地址已验证返回 `Content-Type: application/zip`，顶层目录为 `pcweb-skill/`。
 
 未完成：
 
-- 本机 Playwright wrapper dry-run 未完成。原因是当前机器 `npx` 执行 `@playwright/cli` 和 `playwright` 包时均返回 `command not found`，未进入真实浏览器点击流程。
-- 未点击「我要下单」，未创建测试订单。
+- 未在本机创建测试订单。
+- 未重新上传包含最新接口流程文档的 zip 包。
 
-建议发布前最终验收：
-
-- 在一个可用浏览器自动化环境或人工浏览器中执行第 6 节 dry-run。
-- 如要验证完整效果，再按第 7 节完整下单测试提示词执行一次测试订单创建。
-
-## 9. 常见问题
+## 10. 常见问题
 
 ### 安装后没有触发 skill
 
@@ -184,21 +211,21 @@ cat ~/.codex/skills/pcweb-skill/manifest.json
 
 1. 确认目录为 `~/.codex/skills/pcweb-skill/SKILL.md`，不要多套一层目录。
 2. 确认已重启 Codex。
-3. 提示词中包含 `pcweb-skill`、`test5-pcweb.zhiketong.net`、`预订客房` 或 `PCWeb 酒店预订` 等触发信息。
+3. 提示词中包含 `pcweb-skill`、`PCWeb 酒店预订`、`rpListInfo` 或 `createRoomOrder` 等触发信息。
 
-### 页面要求手机号
+### 选中酒店没有 RP
 
-不要编造真实手机号。先询问用户提供测试手机号。
+停止当前酒店流程，告诉用户该酒店当前日期没有返回可订 RP，让用户重新选择酒店或日期。
 
-### 找不到指定房型或价格计划
+### 算价没有返回真实应付金额
 
-停止并报告当前页面可见的房型或价格计划，不要按最低价或最近项自动替代。
+停止，不允许创建订单。报告算价接口返回的业务文案或缺失字段。
 
-### 已进入订单页但金额不一致
+### 创建订单缺少手机号
 
-停止并报告右侧「预订概览」中的实际金额，不要继续点击「我要下单」。
+不要编造手机号。先询问用户提供测试手机号。
 
-## 10. 发布打包建议
+## 11. 发布打包建议
 
 在 `pcweb-skill` 的上级目录执行：
 
