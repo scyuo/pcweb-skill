@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="2560" height="1280" viewBox="0 0 2560 1280" role="img" aria-labelledby="title desc">
   <title id="title">PCWeb Skill 安装方式</title>
-  <desc id="desc">仿 My Coffee Skill 风格制作的 PCWeb Skill 安装说明图，包含下载地址和 Cursor、Claude Code、Codex、Qoder、Kimi Code、Openclaw、Hermes 的安装方式。</desc>
+  <desc id="desc">仿 My Coffee Skill 风格制作的 PCWeb Skill 安装说明图，包含下载地址、使用示例和 Cursor、Claude Code、Codex、Qoder、Kimi Code、Openclaw、Hermes 的安装方式。</desc>
   <defs>
     <radialGradient id="glowBlue" cx="46%" cy="76%" r="58%">
       <stop offset="0" stop-color="#11d6ff" stop-opacity="0.86"/>
@@ -40,6 +40,7 @@
       .row-title { font: 700 24px "Inter", "PingFang SC", "Microsoft YaHei", Arial, sans-serif; fill: #ffffff; }
       .row-desc { font: 500 24px "PingFang SC", "Microsoft YaHei", Arial, sans-serif; fill: #c8d1df; }
       .code { font: 700 24px "SFMono-Regular", Consolas, "Liberation Mono", monospace; fill: #15ffd2; }
+      .hint { font: 700 24px "PingFang SC", "Microsoft YaHei", Arial, sans-serif; fill: #facc15; }
       .small { font: 500 20px "PingFang SC", "Microsoft YaHei", Arial, sans-serif; fill: #9fb3d1; }
       .buttonText { font: 800 32px "PingFang SC", "Microsoft YaHei", Arial, sans-serif; fill: #ffffff; }
     </style>
@@ -167,10 +168,10 @@
       <text x="228" y="50" class="row-title">Hermes</text>
       <text x="356" y="50" class="row-desc">复制下面内容发给你的智能体：</text>
       <rect x="32" y="86" width="898" height="160" fill="#020617" stroke="#164e63" stroke-width="2"/>
-      <text x="70" y="126" class="code">请下载安装 PCWeb Skill:</text>
-      <text x="70" y="162" class="code">https://picssl.zhiketong.com/data/</text>
-      <text x="70" y="198" class="code">20260612/02c35bc91ec3b5dde6874693f6a82c30/</text>
-      <text x="70" y="234" class="code">20260612150131161_K4pLz.zip</text>
+      <text x="70" y="124" class="code">请下载安装 PCWeb Skill:</text>
+      <text x="70" y="157" class="code">https://raw.githubusercontent.com/scyuo/</text>
+      <text x="70" y="190" class="code">pcweb-skill/main/dist/pcweb-skill.zip</text>
+      <text x="70" y="224" class="hint">安装后可对我说：帮我在PC官网定个房</text>
       <rect x="856" y="106" width="54" height="54" rx="12" fill="#555" opacity="0.85"/>
       <path d="M875 121 H895 V141 H875 Z M868 128 H888 V148 H868 Z" fill="none" stroke="#ffffff" stroke-width="3"/>
     </g>
