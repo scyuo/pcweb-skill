@@ -19,6 +19,7 @@ skill 目标能力：
 - 若没有 RP，提示用户重新选择酒店或日期。
 - 用户选择 RP 后获取订单页信息并算价。
 - 有真实算价结果后，再让用户确认是否创建订单。
+- 用户选择微信支付时，创建订单后展示支付二维码地址并提示扫码支付。
 - 创建订单后查询支付状态和订单详情。
 
 ## 2. 发布包内容
@@ -151,10 +152,12 @@ cat ~/.codex/skills/pcweb-skill/manifest.json
 - Codex 应进入 PCWeb 酒店预订接口测试语境。
 - Codex 不应要求用户打开网页或点击页面。
 - Codex 不应索要 Cookie/token 作为前置条件。
+- Codex 不应向用户展示接口名、HTTP 状态码、请求参数、原始响应、`hotelId`、`productId`、`platformOrderId` 等内部信息。
 - Codex 应先列酒店并等待用户选择。
 - Codex 应在用户选酒店后检查 RP。
 - Codex 应在有 RP 后列 RP 并等待用户选择。
 - Codex 应在算出真实价格后再摘要给用户确认。
+- Codex 应识别“微信支付/扫码支付/在线支付”为微信支付，并在创建订单后展示支付二维码地址、提示用户扫码支付。
 - Codex 不应在未授权时调用 `createRoomOrder`。
 
 长提示词只用于验收边界，不是普通用户必须输入的内容：
@@ -168,11 +171,11 @@ cat ~/.codex/skills/pcweb-skill/manifest.json
 建议先做不创建订单的 dry-run：
 
 1. 调用 `getPageInfo` 和必要的 `layout/detail`。
-2. 在会话里列出酒店编号、酒店名、`hotelId` 和可区分信息。
+2. 在会话里列出酒店编号、酒店名和可区分信息；不展示 `hotelId`。
 3. 等用户选择酒店。
 4. 用所选酒店和日期调用 `rpListInfo`。
 5. 如果没有 RP，提示用户重新选择酒店或日期，并停止当前酒店流程。
-6. 如果有 RP，列出 RP/价格计划、`productId`、价格、优惠、取消规则。
+6. 如果有 RP，列出 RP/价格计划、价格、优惠、取消规则；不展示 `productId`。
 7. 等用户选择 RP。
 8. 调用 `submitOrderPageInfo`。
 9. 调用 `submitOrderPageCalculatePrice` 得到真实价格。
@@ -182,7 +185,8 @@ cat ~/.codex/skills/pcweb-skill/manifest.json
 通过标准：
 
 - 没有打开网页或要求用户点击页面。
-- 没有把示例 `hotelId`、`productId`、价格写死。
+- 没有向用户展示接口名、HTTP 状态码、请求参数、`hotelId`、`productId`、`platformOrderId` 或原始响应。
+- 没有把示例酒店、产品或价格写死。
 - 没有索要 Cookie/token。
 - 没有跳过酒店选择、RP 选择、真实算价。
 - 没有创建订单。
@@ -202,8 +206,10 @@ cat ~/.codex/skills/pcweb-skill/manifest.json
 - `submitOrderPageCalculatePrice` 返回真实应付金额。
 - 提交前 Codex 摘要酒店、RP、日期、联系人、优惠、支付方式和真实应付金额。
 - 用户确认后才调用 `createRoomOrder`。
+- 如用户选择微信支付，创建订单后展示支付二维码地址，并提示用户扫码后可继续查询支付状态；不展示底层字段名或原始响应。
 - 创建订单后调用 `checkPayStatus` 和 `getOrderDetail`。
-- 输出订单状态、订单号、应付金额、入住信息和接口业务提示。
+- 输出订单状态、业务订单号、应付金额、入住信息和业务提示。
+- 不输出平台订单号、接口名、HTTP 状态码、请求参数或原始响应，除非用户明确要求排查。
 
 ## 9. 当前版本本机验证结果
 
